@@ -17,7 +17,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  if (!noteExists(slug)) return {}
+  if (!noteExists(slug)) notFound()
 
   const { metadata } = getPostData(slug)
   const path = `/notes/${slug}`

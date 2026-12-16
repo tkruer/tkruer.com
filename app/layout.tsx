@@ -4,12 +4,10 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { Suspense } from "react";
 import { baseUrl, personalInfo, siteDescription, siteTitle } from "@/lib/config";
 import 'prismjs/themes/prism-tomorrow.css';
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
-import { Skeleton } from "@/components/ui/skeleton";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -93,15 +91,10 @@ export default function RootLayout({
           <div className="max-w-3xl mx-auto px-4 min-h-dvh flex flex-col">
             <Header />
             <div id="content" className="flex-1">
-              <Suspense fallback={
-                <div className="flex flex-col space-y-3 mt-16">
-                  <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
-                  <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
-                  <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
-                </div>
-              }>
-                {children}
-              </Suspense>
+              {/* No Suspense around the page: a boundary here sends the
+                  response before a note's notFound() runs, so missing notes
+                  came back as 200 with a skeleton instead of a 404. */}
+              {children}
             </div>
             <Footer />
           </div>
