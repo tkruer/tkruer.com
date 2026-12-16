@@ -3,6 +3,7 @@ import { MDXRemote } from 'next-mdx-remote/rsc'
 import rehypePrettyCode from 'rehype-pretty-code'
 import GitHubIcon from '@/components/github-icon'
 import Image from 'next/image'
+import { gruvboxDark } from '@/lib/gruvbox-theme'
 
 export async function Note({ note }: { note: string }) {
   const { metadata, content } = await getPostData(note)
@@ -24,7 +25,7 @@ export async function Note({ note }: { note: string }) {
                 source={content} 
                 options={{
                 mdxOptions: {
-                    rehypePlugins: [[rehypePrettyCode, { theme: 'gruvbox-dark-medium', keepBackground: true }]],
+                    rehypePlugins: [[rehypePrettyCode, { theme: gruvboxDark, keepBackground: true }]],
                 },
                 }}
                 components={components}
