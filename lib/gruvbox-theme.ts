@@ -23,7 +23,7 @@ export const gruvboxDark = {
     'editor.foreground': c.fg,
     'editor.lineHighlightBackground': c.bg1,
   },
-  settings: [
+  tokenColors: [
     { settings: { background: c.bg, foreground: c.fg } },
     {
       scope: ['comment', 'punctuation.definition.comment'],
