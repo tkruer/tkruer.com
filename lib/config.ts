@@ -11,6 +11,8 @@ export const siteDescription =
 export const personalInfo: IPersonalInfo = {
     name: "Tyler Kruer",
     title: "Senior Software Engineer",
+    intro:
+        "Senior software engineer working on distributed systems and backend infrastructure. Here I write about the systems I build, with a focus on messaging and streaming, like Kafka and Pulsar.",
     email: "tyler@tkruer.com",
     social: {
         github: "https://github.com/tkruer",
