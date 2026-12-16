@@ -1,26 +1,14 @@
+import type { MetadataRoute } from 'next'
+import { baseUrl } from '@/lib/config'
+import { getAllPostsData } from '@/lib/get-notes'
 
-type notePost = {
-  slug: string
-  metadata: {
-    publishedAt: string
-  }
-}
-
-function getnotePosts(): notePost[] {
-  return []
-}
-
-
-export const baseUrl = 'https://tkruer.com/'
-
-export default async function sitemap() {
-  "use server"
-  const notes = (getnotePosts()).map((post) => ({
+export default function sitemap(): MetadataRoute.Sitemap {
+  const notes = getAllPostsData().map((post) => ({
     url: `${baseUrl}/notes/${post.slug}`,
     lastModified: post.metadata.publishedAt,
   }))
 
-  const routes = ['/notes'].map((route) => ({
+  const routes = ['', '/notes', '/about'].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date().toISOString().split('T')[0],
   }))

@@ -1,8 +1,14 @@
 import { personalInfo } from "@/lib/config";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({
+    title: "Resume",
+    path: "/resume",
+});
 
 export default function Resume() {
     return (
-        <main className="min-h-screen">
+        <main>
             <h1 className="text-3xl font-bold mt-16 mb-8">Resume</h1>
             <div className="flex flex-col gap-4">
                 <h2 className="text-2xl font-bold">Experience</h2>

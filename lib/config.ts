@@ -1,39 +1,12 @@
-import { Metadata } from "next";
 import { IPersonalInfo } from "./types";
 
-export const baseUrl = "https://tkruer.com";
+// The production site is served from www (tkruer.com redirects there), so
+// canonical URLs, the sitemap and Open Graph tags all use this host.
+export const baseUrl = "https://www.tkruer.com";
 
-export const metadata: Metadata = {
-    metadataBase: new URL(baseUrl),
-    title: {
-      default: 'Tyler Kruer - Software Engineer',
-      template: 'Tyler Kruer - Software Engineer',
-    },
-    authors: {
-      url: baseUrl,
-      name: "Tyler Kruer",
-    },
-    description: 'Portfolio',
-    openGraph: {
-      title: 'Portfolio Tyler Kruer',
-      description: 'Portfolio Tyler Kruer',
-      url: baseUrl,
-      siteName: 'Portfolio Tyler Kruer',
-      locale: 'en_US',
-      type: 'website',
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
-  }
+export const siteTitle = "Tyler Kruer - Software Engineer";
+export const siteDescription =
+  "Tyler Kruer is a software engineer working on distributed systems and backend infrastructure. Notes on systems, Rust and tooling.";
 
 export const personalInfo: IPersonalInfo = {
     name: "Tyler Kruer",

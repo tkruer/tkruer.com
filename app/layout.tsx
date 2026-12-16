@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Suspense } from "react";
-import { baseUrl } from "@/lib/config";
+import { baseUrl, personalInfo, siteDescription, siteTitle } from "@/lib/config";
 import 'prismjs/themes/prism-tomorrow.css';
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -21,26 +21,31 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-
-
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: 'Tyler Kruer - Software Engineer',
-    template: 'Tyler Kruer - Software Engineer',
+    default: siteTitle,
+    template: `%s | ${personalInfo.name}`,
   },
-  authors: {
-    url: baseUrl,
-    name: "Tyler Kruer",
+  description: siteDescription,
+  applicationName: personalInfo.name,
+  authors: [{ url: baseUrl, name: personalInfo.name }],
+  creator: personalInfo.name,
+  alternates: {
+    canonical: "/",
   },
-  description: 'Portfolio',
   openGraph: {
-    title: 'Tyler Kruer - Software Engineer',
-    description: 'Tyler Kruer - Software Engineer',
-    url: baseUrl,
-    siteName: 'Tyler Kruer - Software Engineer',
-    locale: 'en_US',
-    type: 'website',
+    title: siteTitle,
+    description: siteDescription,
+    url: "/",
+    siteName: personalInfo.name,
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
   },
   robots: {
     index: true,
@@ -55,38 +60,54 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0a09" },
+  ],
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // next-themes sets the class on <html> before hydration
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:ring-2 focus:ring-ring"
+        >
+          Skip to content
+        </a>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          <div className="max-w-3xl mx-auto px-4">
+          <div className="max-w-3xl mx-auto px-4 min-h-dvh flex flex-col">
             <Header />
-            <Suspense fallback={
-              <div className="flex flex-col space-y-3">
-                <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
-                <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
-                <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
-              </div>
-            }>
-              {children}
-              <Analytics />
-              <SpeedInsights />
-            </Suspense>
+            <div id="content" className="flex-1">
+              <Suspense fallback={
+                <div className="flex flex-col space-y-3 mt-16">
+                  <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
+                  <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
+                  <Skeleton className="h-[225px] max-w-3xl rounded-xl" />
+                </div>
+              }>
+                {children}
+              </Suspense>
+            </div>
             <Footer />
           </div>
         </ThemeProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

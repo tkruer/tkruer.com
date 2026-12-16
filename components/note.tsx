@@ -1,5 +1,4 @@
-"use server"
-import { getPostData } from '@/lib/get-notes'
+import { formatNoteDate, getPostData } from '@/lib/get-notes'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import rehypePrettyCode from 'rehype-pretty-code'
 import GitHubIcon from '@/components/github-icon'
@@ -8,8 +7,18 @@ import Image from 'next/image'
 export async function Note({ note }: { note: string }) {
   const { metadata, content } = await getPostData(note)
   return (
-    <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold mb-4 py-4">{metadata.title}</h1>
+    <article className="flex flex-col gap-4">
+        <header className="mt-16 mb-4">
+          <h1 className="text-3xl font-bold">{metadata.title}</h1>
+          {metadata.publishedAt && (
+            <time
+              dateTime={metadata.publishedAt}
+              className="block mt-2 text-sm text-neutral-600 dark:text-neutral-400"
+            >
+              {formatNoteDate(metadata.publishedAt)}
+            </time>
+          )}
+        </header>
         <div className="prose dark:prose-invert max-w-none">
             <MDXRemote 
                 source={content} 
@@ -21,7 +30,7 @@ export async function Note({ note }: { note: string }) {
                 components={components}
             />
         </div>
-    </div>
+    </article>
   )
 }
 
@@ -115,11 +124,6 @@ const components = {
             className="rounded-lg transition-opacity duration-300 hover:opacity-95"
             style={{ maxWidth: '100%', height: 'auto' }}
             loading="lazy"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              target.onerror = null;
-              target.src = '/public/images/fallback.png'; 
-            }}
           />
         </div>
       )
