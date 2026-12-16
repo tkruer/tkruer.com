@@ -1,7 +1,12 @@
-// Gruvbox dark (medium) as a Shiki theme. The bundled Shiki version has no
-// gruvbox theme, so the palette from https://github.com/morhetz/gruvbox is
-// mapped onto TextMate scopes here.
-const c = {
+// Gruvbox (medium contrast) as Shiki themes, light and dark. The bundled
+// Shiki version has no gruvbox theme, so the palettes from
+// https://github.com/morhetz/gruvbox are mapped onto TextMate scopes here.
+type Palette = Record<
+  'bg' | 'bg1' | 'fg' | 'gray' | 'red' | 'green' | 'yellow' | 'blue' | 'purple' | 'aqua' | 'orange',
+  string
+>
+
+const dark: Palette = {
   bg: '#282828',
   bg1: '#3c3836',
   fg: '#ebdbb2',
@@ -15,9 +20,23 @@ const c = {
   orange: '#fe8019',
 }
 
-export const gruvboxDark = {
-  name: 'gruvbox-dark',
-  type: 'dark' as const,
+const light: Palette = {
+  bg: '#fbf1c7',
+  bg1: '#ebdbb2',
+  fg: '#3c3836',
+  gray: '#928374',
+  red: '#9d0006',
+  green: '#79740e',
+  yellow: '#b57614',
+  blue: '#076678',
+  purple: '#8f3f71',
+  aqua: '#427b58',
+  orange: '#af3a03',
+}
+
+const gruvbox = (name: string, type: 'light' | 'dark', c: Palette) => ({
+  name,
+  type,
   colors: {
     'editor.background': c.bg,
     'editor.foreground': c.fg,
@@ -78,4 +97,7 @@ export const gruvboxDark = {
       settings: { foreground: c.orange },
     },
   ],
-}
+})
+
+export const gruvboxDark = gruvbox('gruvbox-dark', 'dark', dark)
+export const gruvboxLight = gruvbox('gruvbox-light', 'light', light)

@@ -1,12 +1,10 @@
 ---
-title: "MicroDB: a tiny Redis in Rust"
-publishedAt: "2026-12-16"
+title: "minikvdb: a tiny Redis in Rust"
+publishedAt: "2025-03-10"
 summary: "A small Redis-style key-value server built on Tokio: hash maps, a B-tree of deadlines, a wire protocol and an async runtime."
 ---
 
-MicroDB (the repo is called `minikvdb`) is a small key-value server written in Rust. It speaks the same wire protocol as [Redis](https://en.wikipedia.org/wiki/Redis), so you can `SET` a key, `GET` it back, give it an expiry, and `PUBLISH` and `SUBSCRIBE` to channels. It's about 2,000 lines, and it is very much not meant for production.
-
-I built it by working through Tokio's [mini-redis](https://github.com/tokio-rs/mini-redis), so the overall shape follows that project closely. Mini-redis is MIT licensed and written as a teaching tool, and rebuilding it is the best way I know to learn async Rust. This post is about what I learned along the way: the data structures, the networking, and how Tokio actually runs all of it.
+minikvdb is a small key-value server written in Rust. It speaks the same wire protocol as [Redis](https://en.wikipedia.org/wiki/Redis), so you can `SET` a key, `GET` it back, give it an expiry, and `PUBLISH` and `SUBSCRIBE` to channels. It's about 2,000 lines, and it is very much not meant for production.
 
 ## Try it
 
@@ -152,4 +150,4 @@ No counters and no polling. The channel closes itself when the last connection l
 
 ## The code
 
-Everything's on GitHub at [tkruer/minikvdb](https://github.com/tkruer/minikvdb). If you want to learn async Rust the way I did, start with [mini-redis](https://github.com/tokio-rs/mini-redis), then rebuild it yourself.
+Everything's on GitHub at [tkruer/minikvdb](https://github.com/tkruer/minikvdb).

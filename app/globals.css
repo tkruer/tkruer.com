@@ -138,6 +138,22 @@
   @apply px-4;
 }
 
+/* Code blocks carry both gruvbox themes as CSS variables; pick one by mode. */
+.prose pre[data-theme] {
+  background-color: var(--shiki-light-bg);
+}
+.prose pre[data-theme],
+.prose pre[data-theme] span {
+  color: var(--shiki-light);
+}
+.dark .prose pre[data-theme] {
+  background-color: var(--shiki-dark-bg);
+}
+.dark .prose pre[data-theme],
+.dark .prose pre[data-theme] span {
+  color: var(--shiki-dark);
+}
+
 .prose a {
   @apply text-blue-400 hover:text-blue-300;
 }
