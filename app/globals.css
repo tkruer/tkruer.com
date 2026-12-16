@@ -127,15 +127,31 @@
 /* heres what we chantged lol */
 
 .prose pre {
-  @apply text-sm bg-gray-800 rounded-lg overflow-x-auto;
+  @apply text-sm rounded-lg overflow-x-auto py-4;
 }
 
 .prose pre code {
-  @apply block p-4;
+  @apply grid;
 }
 
-.prose code {
-  @apply bg-gray-800 rounded px-1 py-0.5;
+.prose pre code [data-line] {
+  @apply px-4;
+}
+
+/* Code blocks carry both gruvbox themes as CSS variables; pick one by mode. */
+.prose pre[data-theme] {
+  background-color: var(--shiki-light-bg);
+}
+.prose pre[data-theme],
+.prose pre[data-theme] span {
+  color: var(--shiki-light);
+}
+.dark .prose pre[data-theme] {
+  background-color: var(--shiki-dark-bg);
+}
+.dark .prose pre[data-theme],
+.dark .prose pre[data-theme] span {
+  color: var(--shiki-dark);
 }
 
 .prose a {

@@ -1,13 +1,153 @@
 ---
-title: MicroDB
+title: "minikvdb: a tiny Redis in Rust"
 publishedAt: "2025-03-10"
-summary: "microdb - yet another tiny SQLite-like database"
+summary: "A small Redis-style key-value server built on Tokio: hash maps, a B-tree of deadlines, a wire protocol and an async runtime."
 ---
 
-# minikvdb - A mini and basic Redis clone
+minikvdb is a small key-value server written in Rust. It speaks the same wire protocol as [Redis](https://en.wikipedia.org/wiki/Redis), so you can `SET` a key, `GET` it back, give it an expiry, and `PUBLISH` and `SUBSCRIBE` to channels. It's about 2,000 lines, and it is very much not meant for production.
 
-This is going to be a longer write up, and this whole project is a work in progress.
+## Try it
 
-If you want to check it out in the meantime, here's the link to the GitHub
+```bash
+cargo run --bin minikvdb-server            # listens on 127.0.0.1:6379
+cargo run --bin minikvdb-cli -- set hello world
+cargo run --bin minikvdb-cli -- get hello  # "world"
+```
 
-[minikvdb - Link](https://github.com/tkruer/minikvdb)
+## The data structures
+
+All the state lives in one struct:
+
+```rust
+pub struct State {
+    entries: HashMap<String, Entry>,
+    pub_sub: HashMap<String, broadcast::Sender<Bytes>>,
+    expirations: BTreeSet<(Instant, String)>,
+    shutdown: bool,
+}
+
+pub struct Entry {
+    data: Bytes,
+    expires_at: Option<Instant>,
+}
+```
+
+Three collections do all the work.
+
+**The keyspace is a [hash table](https://en.wikipedia.org/wiki/Hash_table).** `entries` maps each key to its value, so `GET` and `SET` are constant time on average. That's the core of any [key-value database](https://en.wikipedia.org/wiki/Key%E2%80%93value_database). Values are stored as `Bytes`, a [reference-counted](https://en.wikipedia.org/wiki/Reference_counting) byte buffer. Handing a value back to a client clones a pointer and bumps a counter; it never copies the data.
+
+**Expiry is a [B-tree](https://en.wikipedia.org/wiki/B-tree) sorted by deadline.** This is my favorite part. Every key with a TTL also goes into `expirations` as an `(Instant, String)` pair. Rust compares tuples field by field, so the set stays sorted by deadline, and the first element is always the next key to expire. A background task wakes up, deletes everything that's past due, and goes back to sleep until the next deadline:
+
+```rust
+async fn kill_expired_tasks(shared: Arc<Shared>) {
+    while !shared.is_shutdown() {
+        if let Some(when) = shared.kill_expired_keys() {
+            tokio::select! {
+                _ = time::sleep_until(when) => {}
+                _ = shared.background_task.notified() => {}
+            }
+        } else {
+            shared.background_task.notified().await;
+        }
+    }
+}
+```
+
+The `select!` is the trick. The task sleeps until the next deadline *or* until someone sets a key that expires sooner, whichever happens first. `SET` only pings the task when the new deadline jumps the queue, so most writes never wake it at all.
+
+**Pub/sub is a map of broadcast channels.** `pub_sub` maps a channel name to a Tokio `broadcast::Sender`. Subscribing grabs a receiver, and publishing sends one message that every receiver gets. That's the [publish–subscribe pattern](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) with the runtime doing the fan-out.
+
+All of this sits behind one `Arc<Mutex<State>>`. It's a plain `std::sync::Mutex`, not Tokio's async one, because every [lock](https://en.wikipedia.org/wiki/Lock_(computer_science)) is held for a few lines and never across an `.await`. A short critical section on a normal mutex is cheaper than an async lock, and it matters a lot for how Tokio schedules work (more on that below).
+
+## Networking: speaking Redis
+
+Clients connect over [TCP](https://en.wikipedia.org/wiki/Transmission_Control_Protocol), and every connection gets its own lightweight task. Two small details keep the accept loop healthy:
+
+- A [semaphore](https://en.wikipedia.org/wiki/Semaphore_(programming)) caps the server at 10,000 open connections. The loop takes a permit before accepting, and the permit goes back when the connection's task ends.
+- If `accept` fails, the server retries with [exponential backoff](https://en.wikipedia.org/wiki/Exponential_backoff): 1, 2, 4 seconds and so on, giving up after 64.
+
+On the wire, Redis uses a simple text protocol called RESP. A `SET hello world` from a client is an array of three length-prefixed strings:
+
+```text
+*3\r\n$3\r\nSET\r\n$5\r\nhello\r\n$5\r\nworld\r\n
+```
+
+The parser turns those bytes into a `Frame`:
+
+```rust
+pub enum Frame {
+    Simple(String),
+    Error(String),
+    Integer(u64),
+    Bulk(Bytes),
+    Null,
+    Array(Vec<Frame>),
+}
+```
+
+TCP is a stream, not a list of messages, so one frame can arrive split across several reads. Each connection keeps a growable buffer and parses in two passes: first check whether a whole frame is there, and only then parse it. If the check comes back `Incomplete`, read more bytes and try again:
+
+```rust
+pub async fn read_frame(&mut self) -> crate::Result<Option<Frame>> {
+    loop {
+        if let Some(frame) = self.parse_frame()? {
+            return Ok(Some(frame));
+        }
+
+        if 0 == self.stream.read_buf(&mut self.buffer).await? {
+            if self.buffer.is_empty() {
+                return Ok(None); // client closed cleanly
+            } else {
+                return Err("connection reset by peer".into());
+            }
+        }
+    }
+}
+```
+
+## How Tokio runs all of this
+
+Here's the part that made async Rust click for me.
+
+An `async fn` in Rust doesn't start anything. Calling it returns a [future](https://en.wikipedia.org/wiki/Futures_and_promises), and the compiler turns the function body into a state machine with one state per `.await`. Nothing happens until something *polls* that future. When a future can't make progress (say, the socket has no data yet), it returns `Pending` and leaves behind a waker the runtime can call when it's worth trying again.
+
+Tokio is the thing doing the polling. It has two halves:
+
+- **A reactor** that asks the operating system which sockets are ready, using [epoll](https://en.wikipedia.org/wiki/Epoll) on Linux and its equivalents elsewhere. When data shows up, it fires the waker for whichever task was waiting.
+- **A scheduler** that runs ready tasks on a pool of worker threads. By default it's multi-threaded with [work stealing](https://en.wikipedia.org/wiki/Work_stealing): each thread has its own queue, and an idle thread steals work from a busy one.
+
+The catch is that scheduling is [cooperative](https://en.wikipedia.org/wiki/Cooperative_multitasking). A task only gives up its thread at an `.await`. If a task blocks (a long computation, or a mutex held across a slow call), it pins a worker thread and everything queued behind it waits. That's why the database lock above is held so briefly.
+
+`select!` is the other big idea. It runs several futures at once, takes whichever finishes first, and drops the rest. Each connection handler uses it to race "read the next command" against "the server is shutting down":
+
+```rust
+let maybe_frame = tokio::select! {
+    res = self.connection.read_frame() => res?,
+    _ = self.shutdown.recv() => return Ok(()),
+};
+```
+
+### Compared with other runtimes
+
+- **Node.js:** [Node](https://en.wikipedia.org/wiki/Node.js) runs JavaScript on a single-threaded [event loop](https://en.wikipedia.org/wiki/Event_loop). It looks similar on the surface, with the same [async/await](https://en.wikipedia.org/wiki/Async/await) syntax, but a JavaScript promise starts running the moment you create it. A Rust future sits there until it's polled, which is what lets `select!` cancel the losers for free.
+- **Go:** [Go](https://en.wikipedia.org/wiki/Go_(programming_language))'s goroutines are closer to [green threads](https://en.wikipedia.org/wiki/Green_thread). Each one has its own small, growable stack, the runtime can preempt them, and there's no `async` keyword splitting your functions into two kinds. You pay for that with a stack per goroutine and a garbage collector. Rust's futures are stackless state machines, so an idle connection costs only the memory of its state.
+- **Other Rust runtimes:** In Rust the runtime is a library, so there's more than one. [smol](https://github.com/smol-rs/smol) is a small, minimal one, and [Glommio](https://github.com/DataDog/glommio) runs one thread per core on Linux's [io_uring](https://en.wikipedia.org/wiki/Io_uring), trading work stealing for no sharing between threads at all. Tokio is the usual pick for network services because of its ecosystem and its multi-threaded scheduler.
+
+## Shutting down gracefully
+
+When you hit Ctrl-C, the server stops accepting connections, tells every handler to finish, and waits until they all have. The waiting part uses a neat trick with channels:
+
+```rust
+drop(notify_shutdown);       // broadcast: every handler's shutdown.recv() fires
+drop(shutdown_complete_tx);  // drop the server's own sender
+
+// Each handler holds a clone of the sender. recv() returns None
+// only once the last handler has finished and dropped its clone.
+let _ = shutdown_complete_rx.recv().await;
+```
+
+No counters and no polling. The channel closes itself when the last connection lets go.
+
+## The code
+
+Everything's on GitHub at [tkruer/minikvdb](https://github.com/tkruer/minikvdb).

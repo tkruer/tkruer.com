@@ -6,7 +6,7 @@ describe("getAllPostsData", () => {
 
   it("returns one entry per note in app/notes/posts", () => {
     expect(posts.map((p) => p.slug).sort()).toEqual(
-      ["conv-nn-scratch", "microdb", "nvim-timer"]
+      ["conv-nn-scratch", "microdb"]
     );
   });
 
@@ -30,7 +30,7 @@ describe("getAllPostsData", () => {
 describe("getPostData", () => {
   it("reads a single note by slug", () => {
     const { metadata, content } = getPostData("microdb");
-    expect(metadata.title).toBe("MicroDB");
+    expect(metadata.title).toBe("minikvdb: a tiny Redis in Rust");
     expect(metadata.publishedAt).toBe("2025-03-10");
     expect(content).toContain("minikvdb");
   });
