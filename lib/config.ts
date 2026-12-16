@@ -4,13 +4,13 @@ import { IPersonalInfo } from "./types";
 // canonical URLs, the sitemap and Open Graph tags all use this host.
 export const baseUrl = "https://www.tkruer.com";
 
-export const siteTitle = "Tyler Kruer - Software Engineer";
+export const siteTitle = "Tyler Kruer - Senior Software Engineer";
 export const siteDescription =
-  "Tyler Kruer is a software engineer working on distributed systems and backend infrastructure. Notes on systems, Rust and tooling.";
+  "Tyler Kruer is a senior software engineer working on distributed systems and backend infrastructure. Notes on systems, Rust and tooling.";
 
 export const personalInfo: IPersonalInfo = {
     name: "Tyler Kruer",
-    title: "Software Engineer",
+    title: "Senior Software Engineer",
     email: "tyler@tkruer.com",
     phone: "+1 (605) 212-3928",
     location: "Tempe, AZ",
@@ -32,7 +32,7 @@ export const personalInfo: IPersonalInfo = {
     career: {
         currently: {
             company: "Google",
-            title: "Software Engineer",
+            title: "Senior Software Engineer",
             description: "I work on a lot of cool stuff, primarily related to distributed systems and backend infrastructure.",
             location: "Tempe, AZ",
         },
