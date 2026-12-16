@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
-const withMDX = require('@next/mdx')({
+import createMDX from "@next/mdx";
+
+const withMDX = createMDX({
   extension: /\.mdx?$/,
 });
 
