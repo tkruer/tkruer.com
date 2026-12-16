@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { formatNoteDate, getAllPostsData } from '@/lib/get-notes'
 
 export function Notes() {
-  const allBlogs = await getAllPostsData()
+  const allBlogs = getAllPostsData()
   return (
     <div>
       {allBlogs
