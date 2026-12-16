@@ -5,16 +5,16 @@ const withMDX = require('@next/mdx')({
 
 const nextConfig: NextConfig = {
   images: {
-    domains: ["avatars.githubusercontent.com", "images.unsplash.com"],
+    remotePatterns: [
+      { protocol: "https", hostname: "avatars.githubusercontent.com" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+    ],
   },
   experimental: {
     mdxRs: true,
   },
   pageExtensions: ["ts", "tsx", "js", "jsx", "mdx"],
   transpilePackages: ["next-mdx-remote"],
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
 };
 
 export default withMDX(nextConfig);
