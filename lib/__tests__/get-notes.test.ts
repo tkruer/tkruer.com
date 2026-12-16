@@ -6,7 +6,7 @@ describe("getAllPostsData", () => {
 
   it("returns one entry per note in app/notes/posts", () => {
     expect(posts.map((p) => p.slug).sort()).toEqual(
-      ["conv-nn-scratch", "microdb", "nvim-timer"]
+      ["conv-nn-scratch", "microdb"]
     );
   });
 

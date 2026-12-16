@@ -24,7 +24,7 @@ export async function Note({ note }: { note: string }) {
                 source={content} 
                 options={{
                 mdxOptions: {
-                    rehypePlugins: [[rehypePrettyCode, { theme: 'github-dark' }]],
+                    rehypePlugins: [[rehypePrettyCode, { theme: 'gruvbox-dark-medium', keepBackground: true }]],
                 },
                 }}
                 components={components}
@@ -73,10 +73,17 @@ const components = {
       <a className="text-blue-600 hover:underline" {...props} />
     ),
   
-    // Inline code
-    code: (props: React.HTMLProps<HTMLElement>) => (
-      <code className="bg-gray-100 text-red-600 rounded px-1" {...props} />
-    ),
+    // Inline code. Code blocks (rehype-pretty-code marks them with
+    // data-language) keep the theme's own colors.
+    code: (props: React.HTMLProps<HTMLElement> & { 'data-language'?: string }) =>
+      props['data-language'] ? (
+        <code {...props} />
+      ) : (
+        <code
+          className="rounded px-1 py-0.5 bg-neutral-100 text-[#af3a03] dark:bg-neutral-800 dark:text-[#fe8019]"
+          {...props}
+        />
+      ),
   
 
     // Bold text (strong)
