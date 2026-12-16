@@ -4,9 +4,16 @@ import { Redis } from '@upstash/redis'
 import { Note } from '@/components/note'
 import { JsonLd } from '@/components/json-ld'
 import { baseUrl, personalInfo } from '@/lib/config'
-import { getPostData, noteExists } from '@/lib/get-notes'
+import { getNoteSlugs, getPostData, noteExists } from '@/lib/get-notes'
 
 type Props = { params: Promise<{ slug: string }> }
+
+// Only the notes on disk exist; any other slug is a real 404.
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  return getNoteSlugs().map((slug) => ({ slug }))
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
