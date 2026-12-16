@@ -22,6 +22,9 @@ export default function Home() {
       <p className="text-lg mb-2">
         {personalInfo.title}
       </p>
+      <p className="mb-2 leading-7 text-neutral-700 dark:text-neutral-300">
+        {personalInfo.intro}
+      </p>
       <p className="mb-12 text-neutral-600 dark:text-neutral-400">
         <a
           href={`mailto:${personalInfo.email}`}
