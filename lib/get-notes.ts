@@ -47,3 +47,25 @@ export function getPostData(slug: string) {
   const { data: metadata, content } = matter(fileContents);
   return { metadata, content };
 }
+
+export function getNoteSlugs(): string[] {
+  return fs
+    .readdirSync(postsDirectory)
+    .filter((fileName) => fileName.endsWith(".mdx"))
+    .map((fileName) => fileName.replace(/\.mdx$/, ""));
+}
+
+export function noteExists(slug: string): boolean {
+  return getNoteSlugs().includes(slug);
+}
+
+// Dates in frontmatter are plain YYYY-MM-DD; format them in UTC so the server
+// and every visitor see the same day.
+export function formatNoteDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}

@@ -1,19 +1,38 @@
 import { Notes } from "@/components/notes";
-import { personalInfo } from "@/lib/config";
+import { JsonLd } from "@/components/json-ld";
+import { baseUrl, personalInfo, siteDescription } from "@/lib/config";
 
 export default function Home() {
-
   return (
-    <main className="min-h-screen flex flex-col">
-      <div className="flex-grow">
-        <h1 className="text-4xl font-bold mt-16 mb-4">{personalInfo.name}</h1>
-        <p className="text-lg mb-12">
-          {personalInfo.title}
-        </p>
-        <div className="space-y-6">
-          <Notes />
-        </div>
-      </div>
+    <main>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: personalInfo.name,
+          url: baseUrl,
+          jobTitle: personalInfo.title,
+          description: siteDescription,
+          image: personalInfo.about.image,
+          email: `mailto:${personalInfo.email}`,
+          sameAs: [personalInfo.social.github, personalInfo.social.linkedin].filter(Boolean),
+        }}
+      />
+      <h1 className="text-4xl font-bold mt-16 mb-4">{personalInfo.name}</h1>
+      <p className="text-lg mb-2">
+        {personalInfo.title}
+      </p>
+      <p className="mb-12 text-neutral-600 dark:text-neutral-400">
+        <a
+          href={`mailto:${personalInfo.email}`}
+          className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white transition-colors"
+        >
+          {personalInfo.email}
+        </a>
+      </p>
+      <section aria-label="Notes" className="space-y-6">
+        <Notes />
+      </section>
     </main>
   )
 }

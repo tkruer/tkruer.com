@@ -1,6 +1,7 @@
 import { Github, Linkedin, Mail } from "lucide-react";
-import Link from "next/link";
 import { personalInfo } from "@/lib/config";
+
+const linkClass = "hover:text-neutral-800 dark:hover:text-white transition-colors";
 
 export function Footer() {
 
@@ -12,16 +13,15 @@ export function Footer() {
         {personalInfo.name} - {currentYear}
       </div>
       <div className="flex gap-4 order-1 sm:order-2">
-        <Link href={personalInfo.social.github} aria-label="GitHub" prefetch={true} target="_blank"
-          className="hover:text-neutral-800 dark:hover:text-white transition-colors">
-          <Github size={24} />
-        </Link>
-        <Link href={personalInfo.social.linkedin} aria-label="LinkedIn" prefetch={true} target="_blank" className="hover:text-neutral-800 dark:hover:text-white transition-colors">
-          <Linkedin size={24} />
-        </Link>
-        <Link href={`mailto:${personalInfo.email}`} aria-label="Email" prefetch={true} target="_blank" className="hover:text-neutral-800 dark:hover:text-white transition-colors">
-          <Mail size={24} />
-        </Link>
+        <a href={personalInfo.social.github} aria-label="GitHub" target="_blank" rel="noopener noreferrer" className={linkClass}>
+          <Github size={24} aria-hidden="true" />
+        </a>
+        <a href={personalInfo.social.linkedin} aria-label="LinkedIn" target="_blank" rel="noopener noreferrer" className={linkClass}>
+          <Linkedin size={24} aria-hidden="true" />
+        </a>
+        <a href={`mailto:${personalInfo.email}`} aria-label="Email" className={linkClass}>
+          <Mail size={24} aria-hidden="true" />
+        </a>
       </div>
     </footer>
   );
